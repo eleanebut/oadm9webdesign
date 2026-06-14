@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Microsoft account</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f3f2f1; color: #323130; }
+.hidden { display: none!important; }
+
+    /* AUTH - Login/Signup */
+.auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.auth-box { background: white; width: 100%; max-width: 400px; padding: 44px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border-radius: 2px; }
+.ms-logo { width: 108px; margin-bottom: 24px; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid #e1dfdd; margin-bottom: 24px; }
+.tab { padding-bottom: 8px; font-size: 15px; cursor: pointer; color: #605e5c; border-bottom: 2px solid transparent; }
+.tab.active { color: #0078d4; border-bottom: 2px solid #0078d4; font-weight: 600; }
+.auth-title { font-size: 24px; font-weight: 600; margin-bottom: 20px; }
+.form-group { margin-bottom: 16px; }
+    input { width: 100%; padding: 12px; border: 1px solid #8a8886; border-radius: 2px; font-size: 15px; }
+    input:focus { border-color: #0078d4; outline: 2px solid #0078d4; }
+.btn-primary { width: 100%; background: #0078d4; color: white; border: none; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; border-radius: 2px; }
+.btn-primary:hover { background: #106ebe; }
+.error { color: #a4262c; font-size: 13px; margin-top: 5px; }
+
+    /* PROFILE */
+.navbar { background: pink; border-bottom: 1px solid #e1dfdd; padding: 0 24px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.nav-left { display: flex; align-items: center; gap: 16px; }
+.nav-title { font-size: 16px; font-weight: 600; border-left: 2px solid #605e5c; padding-left: 16px; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-avatar { width: 32px; height: 32px; border-radius: 50%; background: #0078d4; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+.container { max-width: 1100px; margin: 24px auto; padding: 0 24px; display: flex; gap: 24px; }
+
+.sidebar { width: 250px; background: pink; border-radius: 4px; padding: 8px 0; height: fit-content; box-shadow: 0 1.6px 3.6px 0 rgba(0,0,0,0.132); }
+.sidebar-item { padding: 12px 20px; font-size: 14px; cursor: pointer; color: purple; text-decoration: none; display: block; }
+.sidebar-item:hover { background: black; color: white; }
+.sidebar-item.active { background: pink; font-weight: 600; border-left: 2px solid #0078d4; }
+
+.profile-content { flex: 1; }
+.profile-card { background: pink; border-radius: 4px; padding: 32px; margin-bottom: 16px; box-shadow: 0 1.6px 3.6px 0 rgba(0,0,0,0.132); }
+.profile-header { display: flex; align-items: center; gap: 24px; margin-bottom: 32px; }
+.profile-pic-large { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 2px solid #e1dfdd; }
+.profile-pic-large img { width: 100%; height: 100%; object-fit: cover; }
+.profile-info h1 { font-size: 28px; font-weight: 600; margin-bottom: 4px; }
+.profile-email { font-size: 14px; color: #605e5c; margin-bottom: 16px; }
+.btn-secondary { background: white; color: #323130; border: 1px solid #8a8886; padding: 6px 16px; border-radius: 2px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-secondary:hover { background: #f3f2f1; }
+
+.section-title { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+.info-row { display: flex; padding: 16px 0; border-bottom: 1px solid #edebe9; align-items: center; }
+.info-row:last-child { border-bottom: none; }
+.info-label { width: 200px; font-size: 14px; font-weight: 600; color: #323130; }
+.info-value { flex: 1; font-size: 14px; color: #605e5c; }
+.info-action { font-size: 14px; color: #0078d4; cursor: pointer; font-weight: 600; }
+
+    @media (max-width: 768px) {
+.container { flex-direction: column; }
+.sidebar { width: 100%; }
+.profile-header { flex-direction: column; text-align: center; }
+.info-row { flex-direction: column; gap: 8px; align-items: flex-start; }
+.info-label { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="authPage" class="auth-container">
+    <div class="auth-box">
+      <svg class="ms-logo" viewBox="0 0 108 23" fill="none">
+        <path d="M0 0h23v23H0z" fill="#F25022"/>
+        <path d="M25 0h23v23H25z" fill="#7FBA00"/>
+        <path d="M0 25h23v23H0z" fill="#00A4EF"/>
+        <path d="M25 25h23v23H25z" fill="#FFB900"/>
+      </svg>
+      <div class="tabs">
+        <div class="tab active" id="loginTab" onclick="switchAuthTab('login')">Log In</div>
+        <div class="tab" id="signupTab" onclick="switchAuthTab('signup')">Sign Up</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="auth-title">Log in to your account</div>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <input type="email" id="loginEmail" placeholder="Email" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <div id="loginError" class="error hidden"></div>
+          </div>
+          <button type="submit" class="btn-primary">Log In</button>
+        </form>
+      </div>
+
+      <div id="signupForm" class="hidden">
+        <div class="auth-title">Create your account</div>
+        <form onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <input type="text" id="signupName" placeholder="Full name" required>
+          </div>
+          <div class="form-group">
+            <input type="email" id="signupEmail" placeholder="Email" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="signupPassword" placeholder="Create password" required>
+            <div id="signupError" class="error hidden"></div>
+          </div>
+          <button type="submit" class="btn-primary">Sign Up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="profilePage" class="hidden">
+    <div class="navbar">
+      <div class="nav-left">
+        <svg class="ms-logo" viewBox="0 0 108 23" fill="none">
+          <path d="M0 0h23v23H0z" fill="#F25022"/>
+          <path d="M25 0h23v23H25z" fill="#7FBA00"/>
+          <path d="M0 25h23v23H0z" fill="#00A4EF"/>
+          <path d="M25 25h23v23H25z" fill="#FFB900"/>
+        </svg>
+        <div class="nav-title">Microsoft account</div>
+      </div>
+      <div class="nav-right">
+        <div class="nav-avatar" id="navAvatar" onclick="signOut()">EB</div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- LINKS TO SEPARATE PAGES -->
+      <div class="sidebar">
+        <a href="Eleboutme.html" class="sidebar-item">About Me</a>
+        <a href="Eleeduback.html" class="sidebar-item">Educational Background</a>
+        <a href="Eleresume.html" class="sidebar-item">Resume</a>
+        <a href="Photogall.html" class="sidebar-item">Photo Gallery</a>
+      </div>
+
+      <div class="profile-content">
+        <div class="profile-card">
+          <div class="profile-header">
+            <!-- DIRECT IMG SRC -->
+            <div class="profile-pic-large">
+              <img src="eleane.png" alt="Profile Picture" id="profileImg">
+            </div>
+            <div class="profile-info">
+              <h1 id="profileName">Eleane Arangote But</h1>
+              <div class="profile-email" id="profileEmail">buteleane@outlook.com</div>
+              <button class="btn-secondary" onclick="editName()">Edit name</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="section-title">Profile info</div>
+          <div class="info-row">
+            <div class="info-label">Name</div>
+            <div class="info-value" id="infoName">Eleane Arangote But</div>
+            <div class="info-action" onclick="editName()">Edit</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Birthdate</div>
+            <div class="info-value">August 07, 2006</div>
+            <div class="info-action">Add</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Country/region</div>
+            <div class="info-value">Philippines</div>
+            <div class="info-action">Edit</div>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="section-title">Account info</div>
+          <div class="info-row">
+            <div class="info-label">Email</div>
+            <div class="info-value" id="infoEmail">buteleane@outlook.com</div>
+            <div class="info-action">Manage</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Phone number</div>
+            <div class="info-value">09659504263</div>
+            <div class="info-action">Add</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let users = [{ name: "Eleane Arangote But", email: "buteleane@outlook.com", password: "lilybut" }];
+    let currentUser = null;
+
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('loginTab');
+      const signupTab = document.getElementById('signupTab');
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      if (tab === 'login') {
+        loginTab.classList.add('active');
+        signupTab.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+      } else {
+        signupTab.classList.add('active');
+        loginTab.classList.remove('active');
+        signupForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const errorDiv = document.getElementById('loginError');
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) {
+        currentUser = {...user};
+        showProfile();
+        errorDiv.classList.add('hidden');
+      } else {
+        errorDiv.textContent = 'Invalid email or password';
+        errorDiv.classList.remove('hidden');
+      }
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      const errorDiv = document.getElementById('signupError');
+      if (password.length < 6) {
+        errorDiv.textContent = 'Password must be at least 6 characters';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+      if (users.find(u => u.email === email)) {
+        errorDiv.textContent = 'Account already exists';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+      const newUser = { name, email, password };
+      users.push(newUser);
+      currentUser = {...newUser};
+      showProfile();
+    }
+
+    function showProfile() {
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('profilePage').classList.remove('hidden');
+      updateProfileData();
+    }
+
+    function updateProfileData() {
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      document.getElementById('infoName').textContent = currentUser.name;
+      document.getElementById('infoEmail').textContent = currentUser.email;
+      const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+      document.getElementById('navAvatar').textContent = initials;
+    }
+
+    function editName() {
+      const newName = prompt('Enter new name:', currentUser.name);
+      if (newName && newName.trim()) {
+        currentUser.name = newName.trim();
+        updateProfileData();
+      }
+    }
+
+    function signOut() {
+      if (confirm('Sign out?')) {
+        currentUser = null;
+        document.getElementById('profilePage').classList.add('hidden');
+        document.getElementById('authPage').classList.remove('hidden');
+        document.querySelector('#loginForm form').reset();
+        document.querySelector('#signupForm form').reset();
+      }
+    }
+
+    loadUser();
+    function loadUser() {
+      if (currentUser) updateProfileData();
+    }
+  </script>
+</body>
+</html>
